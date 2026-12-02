@@ -14,6 +14,10 @@ import ianelRunUrl from "../../assets/sprite/ianel/Run.png";
 import ianelJumpUrl from "../../assets/sprite/ianel/Jump.png";
 import martialRunUrl from "../../assets/sprite/martial/Run.png";
 import martialJumpUrl from "../../assets/sprite/martial/Jump.png";
+import riquelRunUrl from "../../assets/sprite/riquel/Run.png";
+import riquelJumpUrl from "../../assets/sprite/riquel/Jump.png";
+import rebeccaRunUrl from "../../assets/sprite/rebecca/Run.png";
+import rebeccaJumpUrl from "../../assets/sprite/rebecca/Jump.png";
 
 // Point unique de configuration des personnages de Travel. Pour en ajouter
 // un autre, déclarer ses feuilles et ses quatre animations dans ce tableau.
@@ -145,7 +149,43 @@ export const PLAYER_SPRITES = [
       jump: ["jump", 0, 3, 12, 0],
       fall: ["jump", 3, 3, 1, -1],
     },
-  }
+  },
+  {
+    id: "riquel",
+    name: "RIQUEL",
+    texture: "riquel-run",
+    frame: 512,
+    scale: 0.18,
+    hitbox: { w: 210, h: 425, x: 151, y: 70 },
+    sheets: {
+      run: { url: riquelRunUrl, width: 512, height: 512 },
+      jump: { url: riquelJumpUrl, width: 512, height: 512 },
+    },
+    animations: {
+      idle: ["run", 1, 2, 2, -1],
+      run: ["run", 0, 7, 9, -1],
+      jump: ["jump", 0, 3, 12, 0],
+      fall: ["jump", 3, 3, 1, -1],
+    },
+  },
+  {
+    id: "rebecca",
+    name: "REBECCA",
+    texture: "rebecca-run",
+    frame: 512,
+    scale: 0.18,
+    hitbox: { w: 210, h: 425, x: 151, y: 70 },
+    sheets: {
+      run: { url: rebeccaRunUrl, width: 512, height: 512 },
+      jump: { url: rebeccaJumpUrl, width: 512, height: 512 },
+    },
+    animations: {
+      idle: ["run", 1, 2, 2, -1],
+      run: ["run", 0, 7, 9, -1],
+      jump: ["jump", 0, 3, 12, 0],
+      fall: ["jump", 3, 3, 1, -1],
+    },
+  },
 ];
 
 export function loadPlayerSprites(scene) {
