@@ -6,12 +6,16 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:android": "npm run build && cap sync android && cd android && ./gradlew assembleDebug",
     "preview": "vite preview"
   },
   "devDependencies": {
+    "@capacitor/cli": "^6.2.4",
     "vite": "^8.3.0"
   },
   "dependencies": {
+    "@capacitor/android": "^6.2.4",
+    "@capacitor/core": "^6.2.4",
     "phaser": "^4.2.1"
   }
 }

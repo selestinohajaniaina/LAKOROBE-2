@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import { Capacitor } from "@capacitor/core";
 import Startup from "./scenes/startup";
 import MovementScene from "./scenes/MovementScene";
 import ProgrammingLabScene from "./scenes/ProgrammingLabScene";
@@ -7,7 +8,8 @@ import LoadingScene from "./scenes/LoadingScene";
 
 const movementTestRequested =
   new URLSearchParams(window.location.search).get("scene") === "movement";
-const mobileInput = window.matchMedia("(pointer: coarse)").matches;
+const mobileInput = Capacitor.getPlatform() === "android" ||
+  window.matchMedia("(pointer: coarse)").matches;
 
 const config = {
   type: Phaser.AUTO,
