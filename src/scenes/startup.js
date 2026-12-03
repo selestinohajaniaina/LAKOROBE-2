@@ -41,9 +41,10 @@ export default class Startup extends Phaser.Scene {
       frameHeight: 480,
     });
 
+    // 11 × 11 images de 184 px gardent la planche sous 2048 px.
     this.load.spritesheet("bararata", bararataUrl, {
-      frameWidth: 480,
-      frameHeight: 480,
+      frameWidth: 184,
+      frameHeight: 184,
     });
 
     this.load.spritesheet("feuille", feuilleUrl, {
