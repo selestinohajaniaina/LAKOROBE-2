@@ -18,6 +18,8 @@ import riquelRunUrl from "../../assets/sprite/riquel/Run.png";
 import riquelJumpUrl from "../../assets/sprite/riquel/Jump.png";
 import rebeccaRunUrl from "../../assets/sprite/rebecca/Run.png";
 import rebeccaJumpUrl from "../../assets/sprite/rebecca/Jump.png";
+import hasinaRunUrl from "../../assets/sprite/hasina/Run.png";
+import hasinaJumpUrl from "../../assets/sprite/hasina/Jump.png";
 
 // Point unique de configuration des personnages de Travel. Pour en ajouter
 // un autre, déclarer ses feuilles et ses quatre animations dans ce tableau.
@@ -182,6 +184,24 @@ export const PLAYER_SPRITES = [
     animations: {
       idle: ["run", 1, 2, 2, -1],
       run: ["run", 0, 7, 9, -1],
+      jump: ["jump", 0, 3, 12, 0],
+      fall: ["jump", 3, 3, 1, -1],
+    },
+  },
+  {
+    id: "hasina",
+    name: "HASINA",
+    texture: "hasina-run",
+    frame: 512,
+    scale: 0.18,
+    hitbox: { w: 210, h: 420, x: 146, y: 68 },
+    sheets: {
+      run: { url: hasinaRunUrl, width: 512, height: 512 },
+      jump: { url: hasinaJumpUrl, width: 512, height: 512 },
+    },
+    animations: {
+      idle: ["run", 3, 4, 2, -1],
+      run: ["run", 0, 7, 11, -1],
       jump: ["jump", 0, 3, 12, 0],
       fall: ["jump", 3, 3, 1, -1],
     },
