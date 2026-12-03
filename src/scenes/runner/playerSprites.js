@@ -23,6 +23,8 @@ import hasinaJumpUrl from "../../assets/sprite/hasina/Jump.png";
 
 // Point unique de configuration des personnages de Travel. Pour en ajouter
 // un autre, déclarer ses feuilles et ses quatre animations dans ce tableau.
+// Limiter les feuilles à 2048 px par côté pour les GPU mobiles. Phaser lit
+// les cases de gauche à droite, puis de haut en bas.
 export const PLAYER_SPRITES = [
   {
     id: "person-1",
