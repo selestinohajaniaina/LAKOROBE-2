@@ -37,6 +37,7 @@ const JUMP_SPEED = 610;
 const BASE_SPEED = 150;
 const MAX_SPEED = 560;
 const PLAYER_X_RATIO = 0.23;
+const MOBILE_PLAYER_X_RATIO = 0.08;
 const GRASS_SCALE = 0.625;
 const GRASS_HEIGHT = 50;
 const STATE = { READY: "ready", RUNNING: "running", OVER: "game-over" };
@@ -229,7 +230,10 @@ export default class MovementScene extends Phaser.Scene {
     this.ground.body.updateFromGameObject();
     this.course.relayout(this.groundY);
 
-    this.playerX = Phaser.Math.Clamp(width * PLAYER_X_RATIO, 100, 300);
+    const playerXRatio = this.scale.scaleMode === Phaser.Scale.FIT
+      ? MOBILE_PLAYER_X_RATIO
+      : PLAYER_X_RATIO;
+    this.playerX = Phaser.Math.Clamp(width * playerXRatio, 100, 300);
     this.player.setX(this.playerX);
     if (this.isPlayerGrounded() || this.state !== STATE.RUNNING) {
       this.placePlayerOnGround();
