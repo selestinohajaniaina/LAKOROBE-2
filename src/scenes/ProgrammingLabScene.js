@@ -5,7 +5,7 @@ import clickUrl from "../assets/song/popup.mp3";
 import { LAB_LEVELS, DIRECTIONS } from "../systems/programming-lab/levels.js";
 import CommandManager from "../systems/programming-lab/CommandManager.js";
 import ProgramExecutor from "../systems/programming-lab/ProgramExecutor.js";
-import { configureButtonInput } from "../ui/configureButtonInput.js";
+import { compactMobileButton, configureButtonInput } from "../ui/configureButtonInput.js";
 
 const FONT = "SuperPixel, monospace";
 const BUTTON_COLOURS = { normal: 0xe4b84f, hover: 0xffd872, down: 0xbe8731 };
@@ -141,6 +141,7 @@ export default class ProgrammingLabScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
     button.add([button.bg, button.label]);
+    compactMobileButton(button, button.bg, button.label);
     configureButtonInput(button, 100, 34);
     button.on("pointerover", () => this.paintButton(button, "hover"));
     button.on("pointerout", () => this.paintButton(button, "normal"));
@@ -397,6 +398,7 @@ export default class ProgrammingLabScene extends Phaser.Scene {
         padding: { x: 4, y: 2 },
       });
     configureButtonInput(t, t.width, t.height);
+    compactMobileButton(t, t);
     t.on("pointerup", callback);
     return t;
   }

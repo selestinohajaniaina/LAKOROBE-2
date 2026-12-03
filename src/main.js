@@ -7,16 +7,25 @@ import LoadingScene from "./scenes/LoadingScene";
 
 const movementTestRequested =
   new URLSearchParams(window.location.search).get("scene") === "movement";
+const mobileInput = window.matchMedia("(pointer: coarse)").matches;
 
 const config = {
   type: Phaser.AUTO,
   parent: "app",
   backgroundColor: "#102f20",
-  scale: {
-    mode: Phaser.Scale.RESIZE,
-    width: "100%",
-    height: "100%",
-  },
+  scale: mobileInput
+    ? {
+        mode: Phaser.Scale.FIT,
+        autoCenter: Phaser.Scale.CENTER_BOTH,
+        width: 1280,
+        height: 720,
+      }
+    : {
+        mode: Phaser.Scale.RESIZE,
+        width: "100%",
+        height: "100%",
+      },
+  input: { activePointers: mobileInput ? 2 : 1 },
   physics: {
     default: "arcade",
     arcade: {
@@ -33,4 +42,19 @@ const config = {
   ],
 };
 
-new Phaser.Game(config);
+const game = new Phaser.Game(config);
+const mobilePortrait = window.matchMedia(
+  "(orientation: portrait) and (pointer: coarse)"
+);
+const syncOrientation = () => {
+  if (mobilePortrait.matches) game.pause();
+  else game.resume();
+};
+
+game.events.once(Phaser.Core.Events.READY, () => {
+  mobilePortrait.addEventListener("change", syncOrientation);
+  syncOrientation();
+});
+game.events.once(Phaser.Core.Events.DESTROY, () => {
+  mobilePortrait.removeEventListener("change", syncOrientation);
+});

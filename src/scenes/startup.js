@@ -7,7 +7,7 @@ import feuilleUrl from "../assets/lakorobe/feuille.png";
 import fontUrl from "../assets/fonts/SuperPixel.ttf";
 import musicUrl from "../assets/song/startup1.mp3";
 import clickUrl from "../assets/song/popup.mp3";
-import { configureButtonInput } from "../ui/configureButtonInput.js";
+import { compactMobileButton, configureButtonInput } from "../ui/configureButtonInput.js";
 import createKeyboardMenu from "../ui/createKeyboardMenu.js";
 
 const BUTTON_HEIGHT = 50;
@@ -275,6 +275,7 @@ export default class Startup extends Phaser.Scene {
       })
       .setOrigin(0.5);
     button.add([button.background, button.label]);
+    compactMobileButton(button, button.background, button.label);
     configureButtonInput(button, w, BUTTON_HEIGHT);
     button.state = "normal";
     button.message = message;

@@ -54,7 +54,11 @@ export default class LoadingScene extends Phaser.Scene {
       },
     });
 
-    this.scale.once("resize", this.layout, this);
+    this.scale.on("resize", this.layout, this);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.scale.off("resize", this.layout, this);
+    });
+
     const targetScene = this.scene.get(this.target);
     targetScene.events.once(Phaser.Scenes.Events.CREATE, this.finish, this);
     this.scene.launch(this.target, this.targetData);

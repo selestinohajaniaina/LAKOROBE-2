@@ -19,3 +19,22 @@ export function configureButtonInput(button, width, height) {
   button.input.cursor = "pointer";
   return button;
 }
+
+export function compactMobileButton(button, ...visuals) {
+  if (button.scene.scale.scaleMode !== Phaser.Scale.FIT) return;
+
+  const scale = 0.9;
+  for (const visual of visuals) visual.setScale(scale);
+
+  // Standalone controls render and receive input on the same object.
+  // Expand their local hit area to compensate for the visual scale.
+  if (visuals.includes(button)) {
+    const { displayOriginX, displayOriginY, width, height } = button;
+    button.input.hitArea.setTo(
+      displayOriginX - displayOriginX / scale,
+      displayOriginY - displayOriginY / scale,
+      width / scale,
+      height / scale
+    );
+  }
+}

@@ -6,7 +6,7 @@ import runSongUrl from "../assets/song/step-1.mp3";
 import obstacleSongUrl from "../assets/song/pick-up.mp3";
 import createCourseTextures from "./runner/createCourseTextures";
 import RunnerCourse from "./runner/RunnerCourse";
-import { configureButtonInput } from "../ui/configureButtonInput.js";
+import { compactMobileButton, configureButtonInput } from "../ui/configureButtonInput.js";
 import { THEMES, THEME_STEP } from "./runner/themes";
 import createKeyboardMenu from "../ui/createKeyboardMenu.js";
 import {
@@ -443,6 +443,7 @@ export default class MovementScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
     button.add([button.background, button.label]);
+    compactMobileButton(button, button.background, button.label);
     configureButtonInput(button, w, BUTTON_HEIGHT);
     button.state = "normal";
     button.message = message;
@@ -756,6 +757,7 @@ export default class MovementScene extends Phaser.Scene {
         .setOrigin(0.5)
         .setDepth(20)
         .setInteractive({ useHandCursor: true });
+      compactMobileButton(text, text);
       text.on("pointerover", () => text.setColor("#ffd872"));
       text.on("pointerout", () => text.setColor("#fff4c2"));
       text.on("pointerup", () => this.changeCharacter(step));

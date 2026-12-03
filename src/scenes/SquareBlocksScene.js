@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import { compactMobileButton } from "../ui/configureButtonInput.js";
 import {
   SquareBoard,
   SOFT_DROP_SPEED,
@@ -143,6 +144,14 @@ export default class SquareBlocksScene extends Phaser.Scene {
     this.primaryButton = this.createButton();
     this.homeButton = this.createButton();
     this.homeButton.set("EXIT TO HOME", () => this.goHome());
+    this.mobileControls = this.scale.scaleMode === Phaser.Scale.FIT;
+    this.touchButtons = this.mobileControls ? [
+      this.createHoldButton("←", "left"),
+      this.createHoldButton("→", "right"),
+      this.createHoldButton("DOWN", "down"),
+      this.createButton(),
+    ] : [];
+    this.touchButtons[3]?.set("DROP", () => this.hardDrop());
 
     this.setupInput();
     this.keyboardMenu = createKeyboardMenu(this, {
@@ -217,8 +226,23 @@ export default class SquareBlocksScene extends Phaser.Scene {
     );
   }
 
-  // Les boutons n'existent qu'à la fin d'un niveau : NEXT LEVEL après une
-  // réussite, RETRY après un game over. EXIT TO HOME accompagne les deux.
+  createHoldButton(label, direction) {
+    const button = this.createButton();
+    button.set(label);
+    button.background.on("pointerdown", (pointer) => {
+      this.heldPointers[direction] = pointer;
+      if (direction !== "down") this.handleHorizontal(0);
+    });
+    const release = (pointer) => {
+      if (this.heldPointers[direction] === pointer) {
+        delete this.heldPointers[direction];
+        if (direction !== "down") this.hDir = 0;
+      }
+    };
+    button.background.on("pointerout", release);
+    button.background.on("pointerup", release);
+    return button;
+  }
 
   refreshControls() {
     const ready = this.state === "ready";
@@ -235,22 +259,28 @@ export default class SquareBlocksScene extends Phaser.Scene {
 
     const showButtons = ready || ended;
 
-    [this.primaryButton, this.homeButton].forEach((button) => {
+    this.heldPointers = {};
+    const playing = this.state === "playing";
+    [this.primaryButton, this.homeButton, ...this.touchButtons].forEach((button) => {
       const { background, label } = button;
-      button.active = showButtons;
-      button.visible = showButtons;
-      background.setVisible(showButtons).setFillStyle(BUTTON.normal);
-      label.setVisible(showButtons);
+      const menuButton = button === this.primaryButton || button === this.homeButton;
+      const visible = menuButton
+        ? showButtons || (this.mobileControls && button === this.homeButton)
+        : playing;
+      button.active = visible;
+      button.visible = visible;
+      background.setVisible(visible).setFillStyle(BUTTON.normal);
+      label.setVisible(visible);
 
-      if (showButtons) {
-        background.disableInteractive().setInteractive({ useHandCursor: true });
+      if (visible) {
+        background.setInteractive();
       } else {
         background.disableInteractive();
       }
     });
+    this.layoutFooter(this.layout);
 
-    // L'instruction reste affichée dans tous les états de la scène.
-    this.hintText.setVisible(true);
+    this.hintText.setVisible(!this.mobileControls);
     this.gameOverText
       .setText(`GAME OVER\nFINAL SCORE ${this.score}`)
       .setVisible(this.state === "gameOver");
@@ -512,8 +542,10 @@ export default class SquareBlocksScene extends Phaser.Scene {
   }
 
   handleHorizontal(delta) {
-    const left = this.keys.left.isDown || this.keys.a.isDown;
-    const right = this.keys.right.isDown || this.keys.d.isDown;
+    const left = this.keys.left.isDown || this.keys.a.isDown ||
+      Boolean(this.heldPointers.left?.isDown);
+    const right = this.keys.right.isDown || this.keys.d.isDown ||
+      Boolean(this.heldPointers.right?.isDown);
     const dir = left === right ? 0 : left ? -1 : 1;
 
     if (dir === 0) {
@@ -539,7 +571,8 @@ export default class SquareBlocksScene extends Phaser.Scene {
   // Chute continue : le bloc descend d'une petite distance à chaque image
   // (vitesse en cases/s x temps écoulé), il ne saute pas de case en case.
   handleFall(delta) {
-    const soft = this.keys.down.isDown || this.keys.s.isDown;
+    const soft = this.keys.down.isDown || this.keys.s.isDown ||
+      Boolean(this.heldPointers.down?.isDown);
     const normal = fallSpeedForLevel(this.level);
     const speed = soft ? Math.max(SOFT_DROP_SPEED, normal) : normal;
     const dt = Math.min(delta, 50) / 1000; // évite un grand saut après une pause d'onglet
@@ -642,26 +675,34 @@ export default class SquareBlocksScene extends Phaser.Scene {
     this.scoreText.setText(`SCORE ${this.score}`);
   }
 
-  // Place les deux boutons côte à côte dans la zone prévue par computeLayout.
   layoutFooter(L) {
     const { buttons, gap } = L;
-    const w = (buttons.w - gap) / 2;
+    const touchPlaying = this.mobileControls && this.state === "playing";
+    const controls = touchPlaying
+      ? [...this.touchButtons, this.homeButton]
+      : [this.primaryButton, this.homeButton];
+    const w = (buttons.w - gap * (controls.length - 1)) / controls.length;
     const y = buttons.y + buttons.h / 2;
-    [this.primaryButton, this.homeButton].forEach((button, index) => {
+    controls.forEach((button, index) => {
       const x = buttons.x + w / 2 + index * (w + gap);
       button.background.setSize(w, buttons.h).setPosition(x, y);
-      // la zone cliquable suit la nouvelle taille du bouton
-      if (button.background.visible) {
-        button.background
-          .disableInteractive()
-          .setInteractive({ useHandCursor: true });
+      compactMobileButton(button.background, button.background, button.label);
+      if (button === this.homeButton) {
+        button.label.setText(touchPlaying ? "EXIT" : "EXIT TO HOME");
       }
       button.label
-        .setFontSize(L.fonts.label)
-        .setWordWrapWidth(w - 16)
+        .setFontSize(touchPlaying ? 15 : L.fonts.label)
+        .setWordWrapWidth(w - (touchPlaying ? 8 : 16))
         .setPosition(x, y);
     });
-    // Le rappel est volontairement haut, juste sous l'en-tête.
+    if (this.mobileControls) {
+      this.gameOverText
+        .setFontSize(Math.max(11, Math.round(L.fonts.label * 0.95)))
+        .setWordWrapWidth(buttons.w - 12)
+        .setOrigin(0.5, 1)
+        .setPosition(buttons.x + buttons.w / 2, buttons.y - gap);
+      return;
+    }
     const hintY = Math.min(
       L.zone.y - L.pad * 1.5,
       L.title.y + L.fonts.title * 1.45
