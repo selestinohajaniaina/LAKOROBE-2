@@ -230,7 +230,7 @@ export default class MovementScene extends Phaser.Scene {
     this.ground.body.updateFromGameObject();
     this.course.relayout(this.groundY);
 
-    const playerXRatio = this.scale.scaleMode === Phaser.Scale.FIT
+    const playerXRatio = this.scale.scaleMode === Phaser.Scale.EXPAND
       ? MOBILE_PLAYER_X_RATIO
       : PLAYER_X_RATIO;
     this.playerX = Phaser.Math.Clamp(width * playerXRatio, 100, 300);

@@ -17,8 +17,8 @@ const config = {
   backgroundColor: "#102f20",
   scale: mobileInput
     ? {
-        mode: Phaser.Scale.FIT,
-        autoCenter: Phaser.Scale.CENTER_BOTH,
+        // Keep the mobile UI scale and expand the game to the available width.
+        mode: Phaser.Scale.EXPAND,
         width: 1280,
         height: 720,
       }

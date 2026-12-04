@@ -5,7 +5,7 @@ import clickUrl from "../assets/song/popup.mp3";
 import { LAB_LEVELS, DIRECTIONS } from "../systems/programming-lab/levels.js";
 import CommandManager from "../systems/programming-lab/CommandManager.js";
 import ProgramExecutor from "../systems/programming-lab/ProgramExecutor.js";
-import { compactMobileButton, configureButtonInput } from "../ui/configureButtonInput.js";
+import { configureButtonInput } from "../ui/configureButtonInput.js";
 
 const FONT = "SuperPixel, monospace";
 const BUTTON_COLOURS = { normal: 0xe4b84f, hover: 0xffd872, down: 0xbe8731 };
@@ -26,6 +26,7 @@ export default class ProgrammingLabScene extends Phaser.Scene {
   }
 
   create() {
+    this.mobileControls = this.scale.scaleMode === Phaser.Scale.EXPAND;
     this.levelIndex = 0;
     this.running = false;
     this.boardGraphics = this.add.graphics();
@@ -141,7 +142,6 @@ export default class ProgrammingLabScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
     button.add([button.bg, button.label]);
-    compactMobileButton(button, button.bg, button.label);
     configureButtonInput(button, 100, 34);
     button.on("pointerover", () => this.paintButton(button, "hover"));
     button.on("pointerout", () => this.paintButton(button, "normal"));
@@ -374,11 +374,11 @@ export default class ProgrammingLabScene extends Phaser.Scene {
       );
       row.add([g, label]);
       if (!this.running) {
-        const minus = this.createRowControl("−", w - 63, 4, () => {
+        const minus = this.createRowControl("−", w - (this.mobileControls ? 92 : 63), 4, () => {
           this.commands.changeRepeat(index, -1);
           this.refreshCode();
         });
-        const plus = this.createRowControl("+", w - 32, 4, () => {
+        const plus = this.createRowControl("+", w - (this.mobileControls ? 52 : 32), 4, () => {
           this.commands.changeRepeat(index, 1);
           this.refreshCode();
         });
@@ -392,13 +392,12 @@ export default class ProgrammingLabScene extends Phaser.Scene {
     const t = this.add
       .text(x, y, label, {
         fontFamily: FONT,
-        fontSize: "13px",
+        fontSize: this.mobileControls ? "16px" : "13px",
         color: "#ffe16b",
         backgroundColor: "#44315f",
-        padding: { x: 4, y: 2 },
+        padding: this.mobileControls ? { x: 8, y: 4 } : { x: 4, y: 2 },
       });
     configureButtonInput(t, t.width, t.height);
-    compactMobileButton(t, t);
     t.on("pointerup", callback);
     return t;
   }
@@ -420,40 +419,45 @@ export default class ProgrammingLabScene extends Phaser.Scene {
   }
 
   layoutButtons(width, height, portrait, controlsH) {
+    const mobile = this.mobileControls;
     const commandButtons = this.buttons.filter((b) => b.kind === "command");
     const utilityButtons = this.buttons.filter((b) => b.kind === "small");
     const baseY = height - controlsH + 20;
     const side = Math.max(9, width * 0.018);
     const commandW = Math.min(
-      portrait ? (width - side * 4) / 3 : 136,
+      portrait ? (width - side * 4) / 3 : mobile ? 154 : 136,
       (width - side * 4) / 3
     );
     commandButtons.forEach((b, i) => {
-      configureButtonInput(b, commandW, 34).setPosition(
+      configureButtonInput(b, commandW, mobile ? 40 : 34).setPosition(
         side + commandW / 2 + i * (commandW + side),
         baseY
       );
-      b.label.setFontSize("10px");
+      b.label.setFontSize(mobile ? "12px" : "10px");
       this.paintButton(b, "normal");
     });
-    const utilityW = Math.min(86, (width - side * 5) / 4);
+    const utilityW = Math.min(mobile ? 100 : 86, (width - side * 5) / 4);
     utilityButtons.forEach((b, i) => {
-      configureButtonInput(b, utilityW, 29).setPosition(
+      configureButtonInput(b, utilityW, mobile ? 36 : 29).setPosition(
         side + utilityW / 2 + i * (utilityW + side),
         baseY + 43
       );
-      b.label.setFontSize("9px");
+      b.label.setFontSize(mobile ? "11px" : "9px");
       this.paintButton(b, "normal");
     });
     const run = this.buttons.find((b) => b.kind === "run");
     const exit = this.buttons.find((b) => b.kind === "exit");
-    configureButtonInput(run, Math.min(150, width * 0.27), 38)
+    configureButtonInput(run, Math.min(mobile ? 168 : 150, width * 0.27), mobile ? 44 : 38)
       .setPosition(width - side - run.width / 2, baseY + 43);
+    run.label.setFontSize(mobile ? "13px" : "11px");
     this.paintButton(run, "normal");
-    configureButtonInput(exit, 62, 26).setPosition(width - side - 31, 22);
-    exit.label.setFontSize("8px");
+    const exitW = mobile ? 74 : 62;
+    configureButtonInput(exit, exitW, mobile ? 34 : 26).setPosition(width - side - exitW / 2, 22);
+    exit.label.setFontSize(mobile ? "10px" : "8px");
     this.paintButton(exit, "normal");
-    configureButtonInput(this.nextButton, 150, 38).setPosition(width / 2, height / 2);
+    configureButtonInput(this.nextButton, mobile ? 168 : 150, mobile ? 44 : 38)
+      .setPosition(width / 2, height / 2);
+    this.nextButton.label.setFontSize(mobile ? "13px" : "11px");
     this.paintButton(this.nextButton, "normal");
   }
 

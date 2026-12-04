@@ -144,7 +144,7 @@ export default class SquareBlocksScene extends Phaser.Scene {
     this.primaryButton = this.createButton();
     this.homeButton = this.createButton();
     this.homeButton.set("EXIT TO HOME", () => this.goHome());
-    this.mobileControls = this.scale.scaleMode === Phaser.Scale.FIT;
+    this.mobileControls = this.scale.scaleMode === Phaser.Scale.EXPAND;
     this.touchButtons = this.mobileControls ? [
       this.createHoldButton("←", "left"),
       this.createHoldButton("→", "right"),
@@ -690,8 +690,10 @@ export default class SquareBlocksScene extends Phaser.Scene {
       if (button === this.homeButton) {
         button.label.setText(touchPlaying ? "EXIT" : "EXIT TO HOME");
       }
+      const isArrow = button.label.text === "←" || button.label.text === "→";
+      const fontSize = touchPlaying ? (isArrow ? 26 : 15) : L.fonts.label;
       button.label
-        .setFontSize(touchPlaying ? 15 : L.fonts.label)
+        .setFontSize(fontSize)
         .setWordWrapWidth(w - (touchPlaying ? 8 : 16))
         .setPosition(x, y);
     });

@@ -21,7 +21,7 @@ export function configureButtonInput(button, width, height) {
 }
 
 export function compactMobileButton(button, ...visuals) {
-  if (button.scene.scale.scaleMode !== Phaser.Scale.FIT) return;
+  if (button.scene.scale.scaleMode !== Phaser.Scale.EXPAND) return;
 
   const scale = 0.9;
   for (const visual of visuals) visual.setScale(scale);
