@@ -5,7 +5,6 @@ import fabienJumpUrl from "../../assets/sprite/fabien/Jump.png";
 import fabienRunUrl from "../../assets/sprite/fabien/Run.png";
 import rochelJumpUrl from "../../assets/sprite/rochel/Jump.png";
 import rochelRunUrl from "../../assets/sprite/rochel/Run.png";
-import rochelIdleUrl from "../../assets/sprite/rochel/Idle.png";
 import selestinoRunUrl from "../../assets/sprite/selestino/Run.png";
 import selestinoJumpUrl from "../../assets/sprite/selestino/Jump.png";
 import mandresyRunUrl from "../../assets/sprite/mandresy/Run.png";
@@ -71,7 +70,6 @@ export const PLAYER_SPRITES = [
     scale: 0.18,
     hitbox: { w: 210, h: 420, x: 146, y: 68 },
     sheets: {
-      idle: { url: rochelIdleUrl, width: 512, height: 512 },
       run: { url: rochelRunUrl, width: 512, height: 512 },
       jump: { url: rochelJumpUrl, width: 512, height: 512 },
     },
